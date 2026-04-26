@@ -1,0 +1,534 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ink:#1a1a18;--paper:#f5f2ec;--accent:#3B6D11;--accent-l:#EAF3DE;
+  --muted:#888780;--border:rgba(26,26,24,0.12);--white:#ffffff;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;min-height:100vh;}
+
+.app-header{padding:1rem 1.25rem 0.75rem;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--paper);}
+.logo{width:32px;height:32px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo svg{width:18px;height:18px;}
+.htxt h1{font-family:'DM Serif Display',serif;font-size:14px;font-weight:400;letter-spacing:-0.01em;}
+.htxt p{font-size:10px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-top:1px;}
+.lang-switcher{margin-left:auto;display:flex;gap:4px;}
+.lang-btn{font-size:11px;padding:3px 8px;border-radius:20px;border:0.5px solid var(--border);background:transparent;cursor:pointer;color:var(--muted);font-family:'DM Sans',sans-serif;transition:all .15s;}
+.lang-btn.active{background:var(--accent);color:white;border-color:var(--accent);}
+
+.prog-bar{height:2px;background:var(--border);}
+.prog-fill{height:100%;background:var(--accent);transition:width .6s ease;width:0%;}
+.step-lbl{font-size:10px;color:var(--muted);text-align:center;padding:.2rem 0;letter-spacing:.05em;text-transform:uppercase;}
+
+.setup-panel{padding:1rem;border-bottom:0.5px solid var(--border);background:var(--white);}
+.setup-toggle{font-size:11px;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px;display:inline-block;}
+.setup-body{display:none;margin-top:.6rem;}
+.setup-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.setup-field label{font-size:11px;color:var(--muted);display:block;margin-bottom:3px;}
+.setup-field input[type=text]{width:100%;padding:6px 8px;border:0.5px solid var(--border);border-radius:6px;font-size:12.5px;font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);outline:none;}
+.setup-field input[type=text]:focus{border-color:var(--accent);}
+.color-row{display:flex;gap:8px;align-items:center;}
+.color-swatch{width:28px;height:28px;border-radius:6px;border:0.5px solid var(--border);cursor:pointer;flex-shrink:0;}
+.color-label{font-size:11px;color:var(--muted);}
+.logo-upload input[type=file]{display:none;}
+.logo-upload{display:flex;align-items:center;gap:8px;}
+.logo-upload label.pick{font-size:11px;padding:5px 10px;border:0.5px solid var(--border);border-radius:6px;cursor:pointer;color:var(--muted);background:var(--paper);transition:all .15s;}
+.logo-upload label.pick:hover{border-color:var(--accent);color:var(--accent);}
+.logo-preview{width:32px;height:32px;border-radius:6px;object-fit:contain;border:0.5px solid var(--border);display:none;}
+.logo-name{font-size:11px;color:var(--muted);}
+
+.chat-container{flex:1;overflow-y:auto;padding:1.25rem 1rem;display:flex;flex-direction:column;gap:.85rem;max-height:360px;}
+.message{display:flex;gap:9px;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.message.user{flex-direction:row-reverse;}
+.avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;margin-top:2px;}
+.avatar.ai{background:var(--accent);color:white;}
+.avatar.user{background:rgba(26,26,24,0.08);color:var(--ink);}
+.bubble{max-width:78%;padding:.65rem .9rem;border-radius:10px;font-size:13px;line-height:1.65;}
+.message.ai .bubble{background:var(--white);border:0.5px solid var(--border);border-radius:4px 10px 10px 10px;}
+.message.user .bubble{background:var(--accent-l);border:0.5px solid rgba(59,109,17,.2);border-radius:10px 4px 10px 10px;color:#27500A;}
+.typing-indicator{display:flex;gap:4px;align-items:center;padding:.4rem .2rem;}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:pulse 1.2s ease-in-out infinite;}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,80%,100%{opacity:.3;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+.chip{padding:4px 11px;border:0.5px solid var(--accent);border-radius:20px;font-size:11.5px;color:var(--accent);cursor:pointer;background:white;transition:all .15s;font-family:'DM Sans',sans-serif;}
+.chip:hover{background:var(--accent-l);}
+
+.input-area{padding:.85rem 1rem;border-top:0.5px solid var(--border);display:flex;gap:7px;align-items:flex-end;background:var(--paper);}
+.input-area textarea{flex:1;resize:none;border:0.5px solid var(--border);background:white;border-radius:9px;padding:.55rem .75rem;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);line-height:1.5;max-height:90px;outline:none;transition:border-color .2s;}
+.input-area textarea:focus{border-color:var(--accent);}
+.input-area textarea::placeholder{color:var(--muted);}
+.send-btn{width:34px;height:34px;border-radius:7px;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .2s;}
+.send-btn:hover{opacity:.85}.send-btn:disabled{opacity:.4;cursor:not-allowed}
+.send-btn svg{width:14px;height:14px;}
+
+.export-area{padding:.85rem 1rem;border-top:0.5px solid var(--border);display:none;gap:8px;}
+.export-btn{flex:1;padding:.65rem;border:none;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity .2s;}
+.export-btn:hover{opacity:.85}
+.btn-pdf{background:var(--accent);color:white;}
+.btn-pptx{background:#27500A;color:white;}
+.export-btn svg{width:14px;height:14px;}
+
+.error-box{margin:.5rem 1rem;padding:.6rem .9rem;background:#FCEBEB;border:0.5px solid #F09595;border-radius:7px;font-size:12px;color:#A32D2D;display:none;}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="logo">
+    <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="white" stroke-width="1.2"/><path d="M7 10 C7 7.5 10 6 10 6 C10 6 13 7.5 13 10 C13 12.5 10 14 10 14 C10 14 7 12.5 7 10Z" stroke="white" stroke-width="1.2" fill="none"/><circle cx="10" cy="10" r="1.5" fill="white"/></svg>
+  </div>
+  <div class="htxt">
+    <h1 id="appTitle">Diagnóstico MTA</h1>
+    <p>Maliarte Tecnologia Afetiva</p>
+  </div>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('pt')">PT</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('es')">ES</button>
+  </div>
+</div>
+
+<div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+<div class="step-lbl" id="stepLbl"></div>
+
+<div class="setup-panel">
+  <span class="setup-toggle" id="setupToggle" onclick="toggleSetup()">▸ Identidade visual da empresa (opcional)</span>
+  <div class="setup-body" id="setupBody">
+    <div class="setup-row">
+      <div class="setup-field">
+        <label id="lblNome">Nome da empresa</label>
+        <input type="text" id="inEmpresa" placeholder="Ex: Natura, VTEX..."/>
+      </div>
+      <div class="setup-field">
+        <label id="lblSite">Site / domínio</label>
+        <input type="text" id="inSite" placeholder="www.empresa.com.br"/>
+      </div>
+    </div>
+    <div class="setup-row">
+      <div class="setup-field">
+        <label id="lblCor1">Cor primária</label>
+        <div class="color-row">
+          <input type="color" id="cor1" value="#3B6D11" class="color-swatch" oninput="document.getElementById('hex1').textContent=this.value"/>
+          <span class="color-label" id="hex1">#3B6D11</span>
+        </div>
+      </div>
+      <div class="setup-field">
+        <label id="lblCor2">Cor secundária</label>
+        <div class="color-row">
+          <input type="color" id="cor2" value="#1a1a18" class="color-swatch" oninput="document.getElementById('hex2').textContent=this.value"/>
+          <span class="color-label" id="hex2">#1a1a18</span>
+        </div>
+      </div>
+    </div>
+    <div class="setup-field">
+      <label id="lblLogo">Logo da empresa</label>
+      <div class="logo-upload">
+        <label class="pick" for="logoFile" id="lblLogoBtn">Escolher arquivo</label>
+        <input type="file" id="logoFile" accept="image/*" onchange="handleLogo(event)"/>
+        <img id="logoPreview" class="logo-preview" alt="logo"/>
+        <span class="logo-name" id="logoName"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="chat-container" id="chatContainer"></div>
+<div class="error-box" id="errorBox"></div>
+
+<div class="export-area" id="exportArea">
+  <button class="export-btn btn-pdf" id="btnPdf" onclick="gerarPDF()">
+    <svg viewBox="0 0 14 14" fill="none"><path d="M2 1h7l3 3v9H2V1z" stroke="white" stroke-width="1.1" fill="none"/><path d="M9 1v3h3" stroke="white" stroke-width="1.1"/><path d="M4 7h6M4 9.5h4" stroke="white" stroke-width="1.1"/></svg>
+    <span id="txtPdf">Exportar PDF</span>
+  </button>
+  <button class="export-btn btn-pptx" id="btnPptx" onclick="gerarPPTX()">
+    <svg viewBox="0 0 14 14" fill="none"><rect x="1" y="2" width="12" height="10" rx="1" stroke="white" stroke-width="1.1" fill="none"/><path d="M4 5h3.5a1.5 1.5 0 010 3H4M4 5v4" stroke="white" stroke-width="1.1"/></svg>
+    <span id="txtPptx">Exportar Slides</span>
+  </button>
+</div>
+
+<div class="input-area">
+  <textarea id="userInput" rows="1" placeholder="Digite sua resposta..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+  <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+    <svg viewBox="0 0 14 14" fill="none"><path d="M2 7h10M10 4l3 3-3 3" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</div>
+
+<script>
+const STRINGS = {
+  pt:{
+    appTitle:'Diagnóstico MTA',stepInicio:'Iniciando entrevista',
+    stepQ:(a,t)=>`Pergunta ${a} de ${t}`,stepFim:'Entrevista concluída',
+    ph:'Digite sua resposta...',
+    setupToggle:'▸ Identidade visual da empresa (opcional)',
+    setupToggleOpen:'▾ Identidade visual da empresa (opcional)',
+    lblNome:'Nome da empresa',lblSite:'Site / domínio',
+    lblCor1:'Cor primária',lblCor2:'Cor secundária',lblLogo:'Logo da empresa',lblLogoBtn:'Escolher arquivo',
+    txtPdf:'Exportar PDF',txtPptx:'Exportar Slides',
+    gerandoPdf:'Gerando PDF...',gerandoPptx:'Gerando slides...',
+    okPdf:'PDF gerado!',okPptx:'Slides gerados!',
+    erroPdf:'Erro no PDF — tente novamente',erroPptx:'Erro nos slides — tente novamente',
+    intro:'Olá! Sou a assistente de diagnóstico do Maliarte Tecnologia Afetiva. Vou fazer algumas perguntas para entender o momento atual da sua empresa e gerar um panorama de como a digitalização com o protocolo MTA pode transformar seus resultados.',
+    fechamento:'Obrigada! Com base no que você compartilhou, vou gerar o diagnóstico MTA completo — com índices de maturidade, benchmarks do segmento e recomendações personalizadas.',
+    chips:{
+      faturamento:['Até R$30k/mês','R$30k–100k/mês','R$100k–500k/mês','Acima de R$500k/mês'],
+      digital:['Quase nada digitalizado','Planilhas e e-mail','Alguns sistemas','Alta digitalização'],
+      pessoas:['1–5 pessoas','6–20 pessoas','21–100 pessoas','Mais de 100 pessoas'],
+    },
+    perguntas:[
+      'Qual é o nome da empresa e qual é o seu segmento de atuação?',
+      'Qual é o faturamento médio mensal da empresa (aproximado)?',
+      'Como funciona a comunicação interna e com clientes hoje? Quais ferramentas usam?',
+      'Quais são os principais gargalos operacionais? O que gera mais retrabalho?',
+      'Qual é o nível atual de digitalização? Existe automação ou uso de IA hoje?',
+      'Quantas pessoas compõem a equipe? Como elas se relacionam com tecnologia?',
+      'Qual é o principal resultado esperado ao implementar mais tecnologia?',
+    ],
+  },
+  en:{
+    appTitle:'MTA Diagnostic',stepInicio:'Starting interview',
+    stepQ:(a,t)=>`Question ${a} of ${t}`,stepFim:'Interview complete',
+    ph:'Type your answer...',
+    setupToggle:'▸ Company visual identity (optional)',
+    setupToggleOpen:'▾ Company visual identity (optional)',
+    lblNome:'Company name',lblSite:'Website / domain',
+    lblCor1:'Primary color',lblCor2:'Secondary color',lblLogo:'Company logo',lblLogoBtn:'Choose file',
+    txtPdf:'Export PDF',txtPptx:'Export Slides',
+    gerandoPdf:'Generating PDF...',gerandoPptx:'Generating slides...',
+    okPdf:'PDF generated!',okPptx:'Slides generated!',
+    erroPdf:'PDF error — try again',erroPptx:'Slides error — try again',
+    intro:"Hi! I'm the MTA diagnostic assistant. I'll ask a few questions to understand your company's current situation and generate a roadmap for how humanized digitalization can transform your results.",
+    fechamento:"Thank you! Based on what you've shared, I'll now generate the full MTA diagnostic — with maturity scores, industry benchmarks, and personalized recommendations.",
+    chips:{
+      faturamento:['Under $5k/mo','$5k–20k/mo','$20k–100k/mo','Over $100k/mo'],
+      digital:['Almost none','Spreadsheets & email','Some systems','Highly digital'],
+      pessoas:['1–5 people','6–20 people','21–100 people','100+ people'],
+    },
+    perguntas:[
+      "What is the company's name and what industry does it operate in?",
+      "What is the approximate average monthly revenue?",
+      "How does internal and client communication work today? What tools do you use?",
+      "What are the main operational bottlenecks? What generates the most rework?",
+      "What is the current digitalization level? Is there any automation or AI in use?",
+      "How many people are on the team? How do they relate to technology?",
+      "What is the main expected outcome from implementing more technology?",
+    ],
+  },
+  es:{
+    appTitle:'Diagnóstico MTA',stepInicio:'Iniciando entrevista',
+    stepQ:(a,t)=>`Pregunta ${a} de ${t}`,stepFim:'Entrevista completada',
+    ph:'Escribe tu respuesta...',
+    setupToggle:'▸ Identidad visual (opcional)',
+    setupToggleOpen:'▾ Identidad visual (opcional)',
+    lblNome:'Nombre de la empresa',lblSite:'Sitio web',
+    lblCor1:'Color primario',lblCor2:'Color secundario',lblLogo:'Logo',lblLogoBtn:'Elegir archivo',
+    txtPdf:'Exportar PDF',txtPptx:'Exportar Slides',
+    gerandoPdf:'Generando PDF...',gerandoPptx:'Generando slides...',
+    okPdf:'¡PDF generado!',okPptx:'¡Slides generados!',
+    erroPdf:'Error en PDF — intente de nuevo',erroPptx:'Error en slides — intente de nuevo',
+    intro:'¡Hola! Soy la asistente de diagnóstico de Maliarte Tecnología Afectiva. Haré algunas preguntas para entender la situación actual de su empresa.',
+    fechamento:'¡Gracias! Con base en lo compartido, generaré el diagnóstico MTA completo con benchmarks e recomendaciones personalizadas.',
+    chips:{
+      faturamento:['Menos de $5k/mes','$5k–20k/mes','$20k–100k/mes','Más de $100k/mes'],
+      digital:['Casi nada digital','Hojas y email','Algunos sistemas','Alta digitalización'],
+      pessoas:['1–5 personas','6–20 personas','21–100 personas','Más de 100 personas'],
+    },
+    perguntas:[
+      '¿Cuál es el nombre de la empresa y en qué sector opera?',
+      '¿Cuál es la facturación mensual promedio aproximada?',
+      '¿Cómo funciona la comunicación interna y con clientes? ¿Qué herramientas usan?',
+      '¿Cuáles son los principales cuellos de botella operacionales?',
+      '¿Cuál es el nivel actual de digitalización? ¿Hay automatización o IA?',
+      '¿Cuántas personas integran el equipo y cómo se relacionan con la tecnología?',
+      '¿Cuál es el resultado principal esperado al implementar más tecnología?',
+    ],
+  }
+};
+
+let lang='pt', etapa=0, respostas={}, aguardando=false, logoBase64=null, setupAberto=false, cache=null;
+
+const s = key => STRINGS[lang][key];
+const T = (key,...a) => { const v=STRINGS[lang][key]; return typeof v==='function'?v(...a):v||key; };
+
+function setLang(l){
+  lang=l;
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.textContent===l.toUpperCase()));
+  const ids=['appTitle','lblNome','lblSite','lblCor1','lblCor2','lblLogo','txtPdf','txtPptx'];
+  const keys=['appTitle','lblNome','lblSite','lblCor1','lblCor2','lblLogo','txtPdf','txtPptx'];
+  ids.forEach((id,i)=>{ const el=document.getElementById(id); if(el) el.textContent=T(keys[i]); });
+  document.getElementById('lblLogoBtn').textContent=T('lblLogoBtn');
+  document.getElementById('userInput').placeholder=T('ph');
+  document.getElementById('setupToggle').textContent=setupAberto?T('setupToggleOpen'):T('setupToggle');
+  const total=STRINGS[lang].perguntas.length;
+  document.getElementById('stepLbl').textContent=etapa===0?T('stepInicio'):etapa>=total?T('stepFim'):T('stepQ',etapa,total);
+}
+
+function toggleSetup(){
+  setupAberto=!setupAberto;
+  document.getElementById('setupBody').style.display=setupAberto?'block':'none';
+  document.getElementById('setupToggle').textContent=setupAberto?T('setupToggleOpen'):T('setupToggle');
+}
+
+function handleLogo(e){
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{ logoBase64=ev.target.result; const img=document.getElementById('logoPreview'); img.src=logoBase64; img.style.display='block'; document.getElementById('logoName').textContent=f.name; };
+  r.readAsDataURL(f);
+}
+
+function addMsg(text,tipo,chips){
+  const c=document.getElementById('chatContainer');
+  const msg=document.createElement('div'); msg.className=`message ${tipo}`;
+  const av=document.createElement('div'); av.className=`avatar ${tipo}`; av.textContent=tipo==='ai'?'M':'E';
+  const bl=document.createElement('div'); bl.className='bubble'; bl.textContent=text;
+  if(chips&&chips.length){
+    const g=document.createElement('div'); g.className='chips';
+    chips.forEach(chip=>{ const btn=document.createElement('button'); btn.className='chip'; btn.textContent=chip; btn.onclick=()=>{ document.getElementById('userInput').value=chip; sendMessage(); }; g.appendChild(btn); });
+    bl.appendChild(g);
+  }
+  msg.appendChild(av); msg.appendChild(bl); c.appendChild(msg); c.scrollTop=c.scrollHeight;
+}
+
+function showTyping(){
+  const c=document.getElementById('chatContainer');
+  const msg=document.createElement('div'); msg.className='message ai'; msg.id='typing';
+  const av=document.createElement('div'); av.className='avatar ai'; av.textContent='M';
+  const bl=document.createElement('div'); bl.className='bubble';
+  bl.innerHTML='<div class="typing-indicator"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  msg.appendChild(av); msg.appendChild(bl); c.appendChild(msg); c.scrollTop=c.scrollHeight;
+}
+function removeTyping(){ const t=document.getElementById('typing'); if(t)t.remove(); }
+
+function updateProgress(){
+  const total=STRINGS[lang].perguntas.length;
+  document.getElementById('progFill').style.width=Math.round((etapa/total)*100)+'%';
+  document.getElementById('stepLbl').textContent=etapa===0?T('stepInicio'):etapa>=total?T('stepFim'):T('stepQ',etapa,total);
+}
+
+function getChips(idx){
+  const map={1:'faturamento',4:'digital',5:'pessoas'};
+  const k=map[idx]; return k?STRINGS[lang].chips[k]||[]:[];
+}
+
+async function sendMessage(){
+  if(aguardando)return;
+  const inp=document.getElementById('userInput'); const text=inp.value.trim(); if(!text)return;
+  inp.value=''; autoResize(inp); addMsg(text,'user');
+  const pergs=STRINGS[lang].perguntas;
+  if(etapa>0&&etapa<=pergs.length) respostas[`q${etapa}`]=text;
+  if(etapa>=pergs.length)return;
+  aguardando=true; document.getElementById('sendBtn').disabled=true;
+  showTyping(); await delay(700+Math.random()*500); removeTyping();
+  const nextQ=pergs[etapa]; etapa++; updateProgress();
+  addMsg(nextQ,'ai',getChips(etapa-1));
+  if(etapa>=pergs.length) setTimeout(finalizar,600);
+  aguardando=false; document.getElementById('sendBtn').disabled=false;
+  document.getElementById('userInput').focus();
+}
+
+function finalizar(){
+  showTyping();
+  setTimeout(()=>{ removeTyping(); addMsg(T('fechamento'),'ai'); document.getElementById('exportArea').style.display='flex'; document.getElementById('userInput').disabled=true; document.getElementById('sendBtn').disabled=true; },1100);
+}
+
+function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+function showError(msg){
+  const b=document.getElementById('errorBox'); b.textContent=msg; b.style.display='block';
+  setTimeout(()=>b.style.display='none',6000);
+}
+
+function getBrand(){ return { c1:document.getElementById('cor1').value||'#3B6D11', c2:document.getElementById('cor2').value||'#1a1a18', nome:document.getElementById('inEmpresa').value||'', site:document.getElementById('inSite').value||'' }; }
+
+async function callAPI(prompt){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:2000, messages:[{role:'user',content:prompt}] })
+  });
+  if(!res.ok){
+    const err=await res.text();
+    throw new Error(`API ${res.status}: ${err.slice(0,200)}`);
+  }
+  const data=await res.json();
+  if(data.error) throw new Error(data.error.message||JSON.stringify(data.error));
+  return data.content.map(i=>i.text||'').join('');
+}
+
+async function gerarDiagnostico(){
+  if(cache)return cache;
+  const brand=getBrand();
+  const ctx=Object.entries(respostas).map(([k,v])=>`${k}: ${v}`).join('\n');
+  const langNames={pt:'Portuguese (Brazilian)',en:'English',es:'Spanish'};
+  const prompt=`You are a strategic consultant specialized in the MTA (Maliarte Tecnologia Afetiva) framework by Marília Santos. Core belief: technology without consciousness generates scale but not sustainable value. Three pillars: Humanization, Expanded Wealth (financial+symbolic+relational), Conscious AI Use.
+
+Company interview:
+${ctx}
+${brand.nome?`Company name: ${brand.nome}`:''}
+
+Generate diagnostic in ${langNames[lang]}. Reply ONLY with valid JSON, no markdown, no extra text:
+{"empresa":"name","segmento":"segment","resumo_executivo":"2-3 sentence summary","nivel_maturidade":"Inicial|Em desenvolvimento|Avançado","score_humanizacao":50,"score_automacao":50,"score_vinculo":50,"benchmark_segmento":{"media_humanizacao":50,"media_automacao":50,"media_vinculo":50,"contexto":"2-sentence benchmark context"},"oportunidades":[{"titulo":"","descricao":"","impacto":"Alto","prazo":"Curto prazo"}],"riscos":[{"titulo":"","descricao":""}],"recomendacoes_mta":[{"pilar":"Humanização","acao":"","resultado_esperado":""}],"projecao_impacto":"paragraph","frase_afetiva":"quote"}`;
+
+  const raw=await callAPI(prompt);
+  const clean=raw.replace(/```json|```/g,'').trim();
+  try { cache=JSON.parse(clean); } catch(e){ throw new Error('JSON inválido: '+clean.slice(0,100)); }
+  return cache;
+}
+
+async function gerarPDF(){
+  const btn=document.getElementById('btnPdf');
+  document.getElementById('txtPdf').textContent=T('gerandoPdf'); btn.disabled=true;
+  try{
+    const r=await gerarDiagnostico();
+    const brand=getBrand();
+    const win=window.open('','_blank');
+    if(!win){ showError('Popup bloqueado — permita popups para este site.'); throw new Error('popup blocked'); }
+    win.document.write(buildPDF(r,brand)); win.document.close();
+    document.getElementById('txtPdf').textContent=T('okPdf');
+    btn.style.background='#27500A';
+  }catch(e){
+    showError(e.message||T('erroPdf'));
+    document.getElementById('txtPdf').textContent=T('erroPdf');
+    btn.disabled=false;
+    btn.style.background='';
+  }
+}
+
+function buildPDF(r,brand){
+  const c1=brand.c1, c2=brand.c2, c1l=c1+'22';
+  const logoEl=logoBase64?`<img src="${logoBase64}" style="max-height:48px;max-width:140px;object-fit:contain;margin-bottom:1rem;" alt="logo"/>`:'';
+  const bm=r.benchmark_segmento||{media_humanizacao:'-',media_automacao:'-',media_vinculo:'-',contexto:''};
+  const tagCls=v=>v&&v.toLowerCase().startsWith('a')?'a':v&&v.toLowerCase().startsWith('b')?'b':'m';
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Diagnóstico MTA — ${r.empresa}</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#f5f2ec;color:#1a1a18;padding:2rem;}
+.doc{max-width:780px;margin:0 auto;background:white;border-radius:12px;overflow:hidden;}
+.cover{background:${c2};color:white;padding:2.5rem;}
+.cover h1{font-family:'DM Serif Display',serif;font-size:26px;font-weight:400;line-height:1.2;margin-bottom:.5rem;}
+.sub{font-size:11px;opacity:.6;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.5rem;}
+.emp{font-size:17px;font-weight:500;border-top:.5px solid rgba(255,255,255,.25);padding-top:1rem;margin-top:1rem;}
+.seg{font-size:12px;opacity:.6;margin-top:4px;}
+.body{padding:2rem;}
+.section{margin-bottom:2rem;}
+h2{font-family:'DM Serif Display',serif;font-size:17px;font-weight:400;color:${c1};margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:.5px solid #d3d1c7;}
+.resumo{font-size:14px;line-height:1.7;color:#444;}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:1rem;}
+.sc{border-radius:8px;padding:1rem;text-align:center;border:.5px solid #e0ddd5;}
+.sc .val{font-size:26px;font-weight:500;color:${c1};}
+.sc .lbl{font-size:10px;color:#666;margin-top:4px;text-transform:uppercase;letter-spacing:.06em;}
+.sc .bench{font-size:10px;color:#aaa;margin-top:3px;}
+.badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;margin-bottom:.75rem;background:${c1l};color:${c1};}
+.card{border:.5px solid #d3d1c7;border-radius:8px;padding:1rem 1.25rem;margin-bottom:10px;}
+.card h3{font-size:13.5px;font-weight:500;margin-bottom:4px;}
+.card p{font-size:13px;color:#5F5E5A;line-height:1.6;}
+.tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;margin-right:5px;margin-top:6px;font-weight:500;}
+.tag.a{background:#FAECE7;color:#993C1D;}.tag.m{background:#FAEEDA;color:#854F0B;}.tag.b{background:#EAF3DE;color:#3B6D11;}
+.tag.p{background:#E6F1FB;color:#185FA5;}
+.pilar{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;background:${c1l};color:${c1};font-weight:500;margin-bottom:6px;}
+.bm-ctx{font-size:13px;color:#777;line-height:1.6;margin-top:.5rem;font-style:italic;}
+.proj{background:#f5f2ec;border-left:3px solid ${c1};padding:1rem 1.25rem;border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.7;color:#444;}
+.frase{text-align:center;padding:1.5rem;font-family:'DM Serif Display',serif;font-style:italic;font-size:17px;color:${c1};line-height:1.5;}
+.footer{background:${c2};color:rgba(255,255,255,.5);text-align:center;padding:1rem;font-size:11px;letter-spacing:.06em;text-transform:uppercase;}
+@media print{body{background:white;padding:0;}.doc{border-radius:0;}}
+</style></head><body>
+<div class="doc">
+  <div class="cover">${logoEl}<p class="sub">Diagnóstico Maliarte Tecnologia Afetiva</p><h1>Relatório de Digitalização Humanizada</h1><div class="emp">${r.empresa}</div><div class="seg">${r.segmento}</div></div>
+  <div class="body">
+    <div class="section"><h2>Resumo executivo</h2><span class="badge">${r.nivel_maturidade}</span><p class="resumo">${r.resumo_executivo}</p></div>
+    <div class="section"><h2>Índices MTA vs. Benchmark</h2>
+      <div class="scores">
+        <div class="sc"><div class="val">${r.score_humanizacao}</div><div class="lbl">Humanização</div><div class="bench">Segmento: ${bm.media_humanizacao}</div></div>
+        <div class="sc"><div class="val">${r.score_automacao}</div><div class="lbl">Automação</div><div class="bench">Segmento: ${bm.media_automacao}</div></div>
+        <div class="sc"><div class="val">${r.score_vinculo}</div><div class="lbl">Vínculo</div><div class="bench">Segmento: ${bm.media_vinculo}</div></div>
+      </div>
+      <p class="bm-ctx">${bm.contexto}</p>
+    </div>
+    <div class="section"><h2>Oportunidades</h2>${(r.oportunidades||[]).map(o=>`<div class="card"><h3>${o.titulo}</h3><p>${o.descricao}</p><span class="tag ${tagCls(o.impacto)}">${o.impacto}</span><span class="tag p">${o.prazo}</span></div>`).join('')}</div>
+    <div class="section"><h2>Riscos mapeados</h2>${(r.riscos||[]).map(ri=>`<div class="card"><h3>${ri.titulo}</h3><p>${ri.descricao}</p></div>`).join('')}</div>
+    <div class="section"><h2>Recomendações MTA</h2>${(r.recomendacoes_mta||[]).map(rec=>`<div class="card"><span class="pilar">${rec.pilar}</span><h3>${rec.acao}</h3><p>${rec.resultado_esperado}</p></div>`).join('')}</div>
+    <div class="section"><h2>Projeção — 12 meses</h2><div class="proj">${r.projecao_impacto}</div></div>
+    <div class="frase">"${r.frase_afetiva}"</div>
+  </div>
+  <div class="footer">Maliarte Tecnologia Afetiva · maliarte.com.br</div>
+</div>
+<script>setTimeout(()=>window.print(),900);<\/script>
+</body></html>`;
+}
+
+async function gerarPPTX(){
+  const btn=document.getElementById('btnPptx');
+  document.getElementById('txtPptx').textContent=T('gerandoPptx'); btn.disabled=true;
+  try{
+    const r=await gerarDiagnostico();
+    const brand=getBrand();
+    const c1=brand.c1.replace('#',''), c2=brand.c2.replace('#','');
+    const bm=r.benchmark_segmento||{};
+    const prompt=`Generate a complete PptxGenJS Node.js script for an MTA diagnostic presentation.
+
+Company: ${r.empresa} | Segment: ${r.segmento}
+Primary color (no #): ${c1} | Dark color (no #): ${c2}
+Maturity: ${r.nivel_maturidade}
+Scores — Humanization: ${r.score_humanizacao} (benchmark ${bm.media_humanizacao}), Automation: ${r.score_automacao} (benchmark ${bm.media_automacao}), Bond: ${r.score_vinculo} (benchmark ${bm.media_vinculo})
+Benchmark context: ${bm.contexto||''}
+Summary: ${r.resumo_executivo}
+Opportunities: ${(r.oportunidades||[]).map(o=>o.titulo+': '+o.descricao).join(' | ')}
+Risks: ${(r.riscos||[]).map(ri=>ri.titulo).join(', ')}
+Recommendations: ${(r.recomendacoes_mta||[]).map(rec=>rec.pilar+': '+rec.acao).join(' | ')}
+Projection: ${r.projecao_impacto}
+Quote: ${r.frase_afetiva}
+
+Create 8 slides using pptxgenjs (require). Rules: NEVER use # on hex colors. Dark cover (${c2}), white content slides. Include bar chart slide 3 comparing scores vs benchmark. Georgia for titles, Calibri for body. Output ONLY JavaScript code. Save as: diagnostico-${r.empresa.toLowerCase().replace(/[^a-z0-9]/g,'-')}.pptx`;
+
+    const code=await callAPI(prompt);
+    const match=code.match(/```(?:javascript|js)?\n([\s\S]*?)```/);
+    const jsCode=match?match[1]:code.replace(/```[\w]*\n?/g,'').trim();
+    openCodeWindow(jsCode, r.empresa);
+    document.getElementById('txtPptx').textContent=T('okPptx');
+    btn.style.background='#3B6D11';
+  }catch(e){
+    showError(e.message||T('erroPptx'));
+    document.getElementById('txtPptx').textContent=T('erroPptx');
+    btn.disabled=false;
+    btn.style.background='';
+  }
+}
+
+function openCodeWindow(code,empresa){
+  const win=window.open('','_blank');
+  if(!win){ showError('Popup bloqueado — permita popups para ver o código dos slides.'); return; }
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>PptxGenJS — ${empresa}</title>
+<style>body{font-family:sans-serif;background:#f5f2ec;padding:2rem;color:#1a1a18;}h2{font-size:18px;font-weight:500;margin-bottom:.5rem;}p{font-size:13px;color:#666;margin-bottom:1rem;line-height:1.6;}pre{background:#fff;border:0.5px solid #d3d1c7;padding:1.25rem;border-radius:8px;font-size:12px;overflow-x:auto;max-height:500px;white-space:pre-wrap;}button{padding:.6rem 1.25rem;background:#3B6D11;color:white;border:none;border-radius:7px;font-size:13px;cursor:pointer;margin-top:1rem;}</style>
+</head><body>
+<h2>Código PptxGenJS — ${empresa}</h2>
+<p>Execute em Node.js com <code>npm install pptxgenjs</code> para gerar o arquivo <strong>.pptx</strong>.</p>
+<pre id="code"></pre>
+<button onclick="navigator.clipboard.writeText(document.getElementById('code').textContent).then(()=>this.textContent='Copiado ✓')">Copiar código</button>
+<script>document.getElementById('code').textContent=${JSON.stringify(code)};<\/script>
+</body></html>`);
+  win.document.close();
+}
+
+function handleKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();} }
+function autoResize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,90)+'px'; }
+
+window.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('stepLbl').textContent=T('stepInicio');
+  setTimeout(()=>{
+    addMsg(T('intro'),'ai');
+    setTimeout(()=>{
+      etapa=1; updateProgress();
+      addMsg(STRINGS[lang].perguntas[0],'ai',getChips(0));
+    },800);
+  },300);
+});
+</script>
+</body>
+</html>
